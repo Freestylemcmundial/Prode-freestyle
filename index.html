@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -53,6 +54,10 @@ nav a:hover,nav a.active{color:var(--red)}
 .vs{text-align:center;color:#666;font-size:10px;font-weight:900;margin:10px}
 .match-bottom{border-top:1px solid #303030;margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tag{font-size:9px;color:#aaa;font-weight:bold}
+.result-box{margin-top:13px;padding:13px;background:#241014;border:1px solid #57202a;border-radius:8px;text-align:center}
+.result-title{font-size:10px;color:#ff8791;font-weight:900;letter-spacing:1px}
+.result-winner{font-size:17px;font-weight:900;margin:9px 0;color:white}
+.result-method{font-size:11px;color:var(--gold);font-weight:bold}
 .groups-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
 .group-card{padding:16px}
 .group-title{display:flex;justify-content:space-between;margin-bottom:12px}
@@ -131,11 +136,11 @@ footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#7
   <div id="homeMatches" class="match-list"><div class="loading">Cargando partidos...</div></div>
   <div class="section-head"><h2 class="section-title">SISTEMA DE PUNTOS</h2></div>
   <div class="panel">
-   <p>Ganador y método acertados en victoria directa: <b>3 puntos</b>.</p>
-   <p>Ganador y método acertados en réplica: <b>2 puntos</b>.</p>
-   <p>Ganador acertado, método incorrecto: <b>1 punto</b>.</p>
-   <p>Ganador incorrecto: <b>0 puntos</b>.</p>
-   <p class="muted">Los resultados oficiales serán publicados por la administración del torneo.</p>
+   <p>Ganador por victoria directa: <b>3 puntos</b>.</p>
+   <p>Ganador por réplica: <b>2 puntos</b>.</p>
+   <p>Perdedor por réplica: <b>1 punto</b>.</p>
+   <p>Perdedor por derrota directa: <b>0 puntos</b>.</p>
+   <p class="muted">Los puntos serán actualizados manualmente por la administración.</p>
   </div>
  </main>
 </section>
@@ -197,7 +202,6 @@ footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#7
 <footer>PRODE FREESTYLE MUNDIAL · COMPETENCIA DE PRONÓSTICOS POR PUNTOS</footer>
 
 <script>
-/* CONFIGURACIÓN DE SUPABASE */
 const SUPABASE_URL="https://gbszdgipzeffxfmbnbng.supabase.co";
 const SUPABASE_KEY="sb_publishable_6U47Trds6kWXIGBR-wW6JQ_flxiH4O0";
 
@@ -253,18 +257,48 @@ function teamHTML(name){
   <div class="players">${roster.length?roster.map(playerHTML).join(""):'<span class="muted">Participantes por cargar</span>'}</div>
  </div>`;
 }
+
+/* MUESTRA EL GANADOR Y EL MÉTODO USANDO LOS CAMPOS EXISTENTES */
 function matchHTML(m){
  const date=m.date||"Fecha por confirmar";
+ const status=String(m.status||"").toUpperCase();
+ const hasResult=!!m.result_winner;
+ let method="";
+
+ if(status.includes("REPLICA")||status.includes("RÉPLICA")){
+  method="VICTORIA POR RÉPLICA";
+ }else if(status.includes("DIRECTA")){
+  method="VICTORIA DIRECTA";
+ }
+
+ const resultado=hasResult
+  ? `<div class="result-box">
+      <div class="result-title">RESULTADO OFICIAL</div>
+      <div class="result-winner">🏆 ${esc(m.result_winner)}</div>
+      <div class="result-method">${esc(method||"RESULTADO PUBLICADO")}</div>
+     </div>`
+  : "";
+
  return `<article class="match">
-  <div class="match-top"><span>${esc(m.round||"Jornada")}</span><span>${esc(date)}</span></div>
-  <div class="teams">${teamHTML(m.home)}${teamHTML(m.away)}</div>
+  <div class="match-top">
+   <span>${esc(m.round||"Jornada")}</span>
+   <span>${esc(date)}</span>
+  </div>
+  <div class="teams">
+   ${teamHTML(m.home)}
+   ${teamHTML(m.away)}
+  </div>
   <div class="vs">VS</div>
+  ${resultado}
   <div class="match-bottom">
-   <span class="tag">${esc(m.status||"PRÓXIMAMENTE")}</span>
-   <button class="btn" onclick="makePrediction('${esc(m.id)}')">PRONOSTICAR</button>
+   <span class="tag">${esc(hasResult?"FINALIZADO":m.status||"PRÓXIMAMENTE")}</span>
+   ${hasResult
+    ? '<span class="tag">RESULTADO OFICIAL</span>'
+    : `<button class="btn" onclick="makePrediction('${esc(m.id)}')">PRONOSTICAR</button>`}
   </div>
  </article>`;
 }
+
 async function loadTeamsAndPlayers(){
  const [tr,pr]=await Promise.all([
   db.from("teams").select("id,name,group_name,flag_url").order("name"),
