@@ -1,1 +1,144 @@
 
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>Administración | Prode Freestyle</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--red:#e32636;--dark:#090909;--panel:#151515;--line:#303030;--muted:#999;--gold:#e9bd65}
+*{box-sizing:border-box}body{margin:0;background:var(--dark);color:#fff;font-family:Arial,Helvetica,sans-serif}
+header{background:#101010;border-bottom:2px solid var(--red);padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:19px;font-weight:1000}.logo span{color:var(--red)}main{width:min(1050px,92%);margin:30px auto}
+h1{font-size:26px;margin:0 0 6px}.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.panel,.auth{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:19px;margin:16px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.btn{background:var(--red);color:white;border:0;border-radius:7px;padding:11px 15px;font-weight:800;font-size:12px;cursor:pointer}
+.btn.dark{background:#292929;border:1px solid #444}.btn:disabled{opacity:.5;cursor:wait}
+input,select{width:100%;padding:12px;background:#090909;border:1px solid #444;border-radius:7px;color:white;margin:6px 0 13px}
+label{display:block;color:#ccc;font-size:12px;margin-top:8px}
+.tab{display:none}.tab.active{display:block}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{padding:14px 0;border-bottom:1px solid #303030}.item:last-child{border:0}
+.item strong{display:block;margin-bottom:5px}.item small{color:#aaa}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:380px}th,td{text-align:left;padding:12px;border-bottom:1px solid #303030;font-size:12px}th{color:#f07882}
+.notice{padding:11px;border-radius:7px;background:#241014;border:1px solid #57202a;color:#f3b8bf;font-size:12px;margin:12px 0}
+.ok{background:#102318;border-color:#28583a;color:#b9edc8}.hidden{display:none!important}
+@media(max-width:600px){.row{grid-template-columns:1fr}header{padding:14px 4%}}
+</style>
+</head>
+<body>
+<header><div class="logo">PRODE <span>FREESTYLE</span> · ADMIN</div><button class="btn dark" id="logout" onclick="logout()" hidden>CERRAR SESIÓN</button></header>
+<main>
+ <h1>Panel de administración</h1>
+ <p class="muted">Administra resultados oficiales y puntajes. Este archivo es independiente: no reemplaza ni modifica tu index.html.</p>
+ <section id="login" class="auth">
+  <h2>Acceso administrador</h2>
+  <p class="muted">Inicia sesión con tu cuenta existente del Prode.</p>
+  <label>Correo electrónico</label><input id="email" type="email" autocomplete="username">
+  <label>Contraseña</label><input id="password" type="password" autocomplete="current-password">
+  <button class="btn" onclick="login()">ENTRAR</button>
+  <div id="loginMsg" class="notice hidden"></div>
+ </section>
+ <section id="app" class="hidden">
+  <div id="status" class="notice">Conectado.</div>
+  <div class="tabs">
+   <button class="btn" onclick="openTab('results')">RESULTADOS</button>
+   <button class="btn dark" onclick="openTab('points')">PUNTAJES</button>
+   <button class="btn dark" onclick="openTab('ranking')">CLASIFICACIÓN</button>
+  </div>
+  <section id="results" class="tab active panel">
+   <h2>Editar resultados</h2><p class="muted">Selecciona una batalla, indica el ganador y el método oficial.</p>
+   <div id="matchesList">Cargando batallas...</div>
+  </section>
+  <section id="points" class="tab panel">
+   <h2>Editar puntajes</h2><p class="muted">El cambio se guarda directamente en profiles.points.</p>
+   <div id="profilesList">Cargando participantes...</div>
+  </section>
+  <section id="ranking" class="tab panel">
+   <h2>Clasificación actual</h2><div id="rankingList">Cargando clasificación...</div>
+  </section>
+ </section>
+</main>
+<script>
+const SUPABASE_URL="https://gbszdgipzeffxfmbnbng.supabase.co";
+const SUPABASE_KEY="sb_publishable_6U47Trds6kWXIGBR-wW6JQ_flxiH4O0";
+const ADMIN_EMAIL="Burgosanthuan@gmail.com".toLowerCase();
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let matches=[],profiles=[];
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function message(text,good=false){$("status").textContent=text;$("status").className="notice"+(good?" ok":"");}
+function openTab(id){document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".tabs .btn").forEach((x,i)=>x.className="btn"+((["results","points","ranking"][i]===id)?"":" dark"));if(id==="ranking")renderRanking();}
+async function login(){
+ const email=$("email").value.trim(),password=$("password").value;
+ $("loginMsg").classList.add("hidden");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){$("loginMsg").textContent=error.message;$("loginMsg").classList.remove("hidden");return;}
+ await acceptSession(data.user);
+}
+async function acceptSession(user){
+ if(!user||String(user.email||"").toLowerCase()!==ADMIN_EMAIL){
+  await db.auth.signOut();$("loginMsg").textContent="Esta cuenta no está autorizada para administrar."; $("loginMsg").classList.remove("hidden");return;
+ }
+ $("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").hidden=false;
+ await Promise.all([loadMatches(),loadProfiles()]);
+}
+async function logout(){await db.auth.signOut();$("app").classList.add("hidden");$("login").classList.remove("hidden");$("logout").hidden=true;}
+async function loadMatches(){
+ const {data,error}=await db.from("matches").select("*").order("round").order("home");
+ if(error){$("matchesList").textContent="No se pudieron cargar las batallas: "+error.message;message("Error al leer matches.");return;}
+ matches=data||[];renderMatches();
+}
+function renderMatches(){
+ if(!matches.length){$("matchesList").textContent="No hay batallas cargadas.";return;}
+ $("matchesList").innerHTML=matches.map((m,i)=>`<div class="item">
+  <strong>${esc(m.home)} vs ${esc(m.away)}</strong><small>${esc(m.round||"Jornada")} · ${esc(m.date||"Fecha por confirmar")}</small>
+  <div class="row">
+   <div><label>Ganador oficial</label><select id="winner-${i}"><option value="">Sin resultado</option><option value="${esc(m.home)}" ${m.result_winner===m.home?"selected":""}>${esc(m.home)}</option><option value="${esc(m.away)}" ${m.result_winner===m.away?"selected":""}>${esc(m.away)}</option></select></div>
+   <div><label>Método</label><select id="method-${i}"><option value="">Seleccionar</option><option value="directa" ${m.result_method==="directa"?"selected":""}>Victoria directa</option><option value="replica" ${m.result_method==="replica"?"selected":""}>Réplica</option></select></div>
+  </div>
+  <button class="btn" onclick="saveResult(${i},this)">GUARDAR RESULTADO</button>
+ </div>`).join("");
+}
+async function saveResult(i,button){
+ const m=matches[i],winner=$("winner-"+i).value,method=$("method-"+i).value;
+ if(!winner){message("Selecciona un ganador.");return;}
+ if(!method){message("Selecciona el método (directa o réplica).");return;}
+ button.disabled=true;button.textContent="GUARDANDO...";
+ const {data,error}=await db.from("matches").update({result_winner:winner,result_method:method}).eq("id",m.id).select("id");
+ button.disabled=false;button.textContent="GUARDAR RESULTADO";
+ if(error){message("No se pudo guardar: "+error.message);return;}
+ if(!data||!data.length){message("Supabase no confirmó cambios. Revisa las políticas RLS de matches.");return;}
+ m.result_winner=winner;m.result_method=method;message("Resultado guardado correctamente.",true);
+}
+async function loadProfiles(){
+ const {data,error}=await db.from("profiles").select("id,username,points").order("username");
+ if(error){$("profilesList").textContent="No se pudieron cargar participantes: "+error.message;message("Error al leer profiles.");return;}
+ profiles=data||[];renderProfiles();
+}
+function renderProfiles(){
+ if(!profiles.length){$("profilesList").textContent="No hay participantes.";return;}
+ $("profilesList").innerHTML=profiles.map((p,i)=>`<div class="item">
+  <strong>${esc(p.username||"Participante")}</strong><small>ID: ${esc(p.id)}</small>
+  <div class="row"><div><label>Puntaje</label><input type="number" step="1" id="points-${i}" value="${Number(p.points)||0}"></div><div style="align-self:end"><button class="btn" onclick="savePoints(${i},this)">GUARDAR PUNTOS</button></div></div>
+ </div>`).join("");
+}
+async function savePoints(i,button){
+ const p=profiles[i],value=Number($("points-"+i).value);
+ if(!Number.isFinite(value)){message("Ingresa un puntaje válido.");return;}
+ button.disabled=true;button.textContent="GUARDANDO...";
+ const {data,error}=await db.from("profiles").update({points:value}).eq("id",p.id).select("id");
+ button.disabled=false;button.textContent="GUARDAR PUNTOS";
+ if(error){message("No se pudo guardar: "+error.message);return;}
+ if(!data||!data.length){message("Supabase no confirmó cambios. Revisa las políticas RLS de profiles.");return;}
+ p.points=value;message("Puntaje actualizado.",true);
+}
+function renderRanking(){
+ const sorted=[...profiles].sort((a,b)=>(Number(b.points)||0)-(Number(a.points)||0));
+ $("rankingList").innerHTML=`<div class="tablewrap"><table><thead><tr><th>POS.</th><th>PARTICIPANTE</th><th>PUNTOS</th></tr></thead><tbody>${sorted.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.username||"Participante")}</td><td><b>${Number(p.points)||0}</b></td></tr>`).join("")}</tbody></table></div>`;
+}
+db.auth.getSession().then(({data})=>{if(data.session?.user)acceptSession(data.session.user);});
+</script>
+</body>
+</html>
