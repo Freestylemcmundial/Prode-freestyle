@@ -280,7 +280,7 @@ function authEmailForUsername(username){
  const clean=normalizeUsername(username);
 
  // La cuenta administradora utiliza su correo existente.
- if(clean==="burgosanthuan"){
+ if(clean==="aravena"){
   return ADMIN_EMAIL;
  }
 
@@ -403,7 +403,7 @@ async function signUp(){
  if(username.length<3||username.length>24||!/^[a-zA-Z0-9._-]+$/.test(username)){
   authMessage("El usuario debe tener entre 3 y 24 caracteres y usar letras, números, puntos o guiones.");return;
  }
- if(normalizeUsername(username)==="burgosanthuan"){
+ if(normalizeUsername(username)==="aravena"){
   authMessage("Ese nombre está reservado para el administrador.");return;
  }
  if(password.length<6){
