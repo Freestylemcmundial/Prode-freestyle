@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,74 +7,299 @@
 <title>Admin | Prode Freestyle</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:18px;background:#101114;color:#f5f5f5;font-family:Arial,sans-serif}
-main{max-width:850px;margin:auto}h1{margin-top:8px}.card{background:#1c1e24;border:1px solid #353945;border-radius:14px;padding:18px;margin:16px 0}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#101114;color:#f5f5f5;font-family:Arial,sans-serif}
+main{max-width:850px;margin:auto}
+h1{margin-top:8px}
+.card{background:#1c1e24;border:1px solid #353945;border-radius:14px;padding:18px;margin:16px 0}
 input,select,button{width:100%;padding:12px;border-radius:9px;border:1px solid #454956;background:#111319;color:white;font-size:16px;margin-top:8px}
-button{background:#e4b526;border:0;color:#171717;font-weight:bold;cursor:pointer}.secondary{background:#343844;color:white}
-.item{padding:14px 0;border-bottom:1px solid #383b45}.muted{color:#b5b8c2;font-size:14px}.hidden{display:none}.status{margin-top:12px;line-height:1.4;overflow-wrap:anywhere}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.row{grid-template-columns:1fr}body{padding:12px}}
+button{background:#e4b526;border:0;color:#171717;font-weight:bold;cursor:pointer}
+.secondary{background:#343844;color:white}
+.item{padding:14px 0;border-bottom:1px solid #383b45}
+.muted{color:#b5b8c2;font-size:14px}
+.hidden{display:none}
+.status{margin-top:12px;line-height:1.4;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.winner{color:#e4b526;font-weight:bold}
+@media(max-width:560px){.row{grid-template-columns:1fr}body{padding:12px}}
 </style>
 </head>
 <body>
 <main>
-<h1>Panel de administración</h1><p class="muted">Prode Freestyle Mundial</p>
+
+<h1>Panel de administración</h1>
+<p class="muted">Prode Freestyle Mundial</p>
 
 <section id="login" class="card">
 <h2>Acceso administrador</h2>
-<label for="username">Usuario</label><input id="username" autocomplete="username" placeholder="Usuario">
-<label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" placeholder="Contraseña">
+
+<label for="username">Usuario</label>
+<input id="username" autocomplete="username" placeholder="Usuario">
+
+<label for="password">Contraseña</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Contraseña">
+
 <button id="loginButton">Iniciar sesión</button>
 <p id="loginStatus" class="status muted"></p>
 </section>
 
 <section id="admin" class="hidden">
-<div class="card row"><div><strong>Sesión de administrador</strong><div class="muted">Panel abierto</div></div><button id="logout" class="secondary">Cerrar sesión</button></div>
-<section class="card"><h2>Resultados de batallas</h2><div id="matches">Cargando...</div></section>
-<section class="card"><h2>Puntos de participantes</h2><div id="profiles">Cargando...</div></section>
-<section class="card"><h2>Clasificación</h2><div id="ranking">Cargando...</div></section>
+
+<div class="card row">
+<div>
+<strong>Sesión de administrador</strong>
+<div class="muted">Panel abierto</div>
+</div>
+<button id="logout" class="secondary">Cerrar sesión</button>
+</div>
+
+<section class="card">
+<h2>Resultados de batallas</h2>
+<div id="matches">Cargando...</div>
 </section>
+
+<section class="card">
+<h2>Puntos de participantes</h2>
+<div id="profiles">Cargando...</div>
+</section>
+
+<section class="card">
+<h2>Clasificación</h2>
+<div id="ranking">Cargando...</div>
+</section>
+
+</section>
+
 <p id="globalStatus" class="status muted"></p>
+
 </main>
+
 <script>
 const ADMIN_USER="adminprode";
 const ADMIN_PASS="Freestyle2026!";
+
 const SUPABASE_URL="https://gbszdgipzeffxfmbnbng.supabase.co";
 const SUPABASE_KEY="sb_publishable_6U47Trds6kWXIGBR-wW6JQ_flxiH4O0";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 const $=id=>document.getElementById(id);
-function msg(el,t){$(el).textContent=t}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function msg(el,t){
+ $(el).textContent=t;
+}
+
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;",
+ "<":"&lt;",
+ ">":"&gt;",
+ '"':"&quot;",
+ "'":"&#39;"
+ }[c]));
+}
+
 $("loginButton").onclick=()=>{
-  if($("username").value.trim()===ADMIN_USER && $("password").value===ADMIN_PASS){
-    $("login").classList.add("hidden");$("admin").classList.remove("hidden");loadAll();
-  }else msg("loginStatus","Usuario o contraseña incorrectos.");
+ if(
+ $("username").value.trim()===ADMIN_USER &&
+ $("password").value===ADMIN_PASS
+ ){
+   $("login").classList.add("hidden");
+   $("admin").classList.remove("hidden");
+   loadAll();
+ }else{
+   msg("loginStatus","Usuario o contraseña incorrectos.");
+ }
 };
-$("logout").onclick=()=>{ $("admin").classList.add("hidden");$("login").classList.remove("hidden");$("password").value=""; };
-async function loadAll(){await Promise.all([loadMatches(),loadProfiles()]);}
+
+$("logout").onclick=()=>{
+ $("admin").classList.add("hidden");
+ $("login").classList.remove("hidden");
+ $("password").value="";
+};
+
+async function loadAll(){
+ await Promise.all([
+   loadMatches(),
+   loadProfiles()
+ ]);
+}
+
 async function loadMatches(){
- const box=$("matches");const {data,error}=await db.from("matches").select("id,home,away,round,date,result_winner").order("round",{ascending:true});
- if(error){box.textContent="Error al cargar batallas: "+error.message;return}
- if(!data?.length){box.textContent="No hay batallas registradas.";return}
- box.innerHTML=data.map(m=>`<div class="item"><strong>${esc(m.home)} vs ${esc(m.away)}</strong><div class="muted">Jornada ${esc(m.round??"-")} · ${esc(m.date??"")}</div><label>Ganador</label><select id="winner-${esc(m.id)}"><option value="">Sin resultado</option><option value="${esc(m.home)}" ${m.result_winner===m.home?"selected":""}>${esc(m.home)}</option><option value="${esc(m.away)}" ${m.result_winner===m.away?"selected":""}>${esc(m.away)}</option></select><button onclick="saveMatch('${String(m.id).replace(/'/g,"\\'")}')">Guardar resultado</button></div>`).join("");
+
+ const box=$("matches");
+ box.textContent="Cargando partidos...";
+
+ const {data,error}=await db
+ .from("matches")
+ .select("id,home,away,round,date,result_winner")
+ .order("round",{ascending:true});
+
+ if(error){
+   box.textContent="Error al cargar batallas: "+error.message;
+   return;
+ }
+
+ if(!data?.length){
+   box.textContent="No hay batallas registradas.";
+   return;
+ }
+
+ box.innerHTML=data.map(m=>`
+
+ <div class="item">
+
+ <strong>
+ ${esc(m.home)} vs ${esc(m.away)}
+ </strong>
+
+ <div class="muted">
+ Jornada ${esc(m.round??"-")} · ${esc(m.date??"")}
+ </div>
+
+ <p class="winner">
+ ${m.result_winner
+ ? "GANADOR: "+esc(m.result_winner)
+ : "PARTIDO PENDIENTE"}
+ </p>
+
+ <label>Seleccionar ganador</label>
+
+ <select id="winner-${esc(m.id)}">
+
+ <option value="">
+ Sin resultado
+ </option>
+
+ <option value="${esc(m.home)}"
+ ${m.result_winner===m.home?"selected":""}>
+ ${esc(m.home)}
+ </option>
+
+ <option value="${esc(m.away)}"
+ ${m.result_winner===m.away?"selected":""}>
+ ${esc(m.away)}
+ </option>
+
+ </select>
+
+ <button onclick="saveMatch('${String(m.id).replace(/'/g,"\\'")}')">
+ Guardar resultado
+ </button>
+
+ </div>
+
+ `).join("");
 }
+
 async function saveMatch(id){
- const winner=$("winner-"+id).value;if(!winner){msg("globalStatus","Selecciona un ganador.");return}
- const {error}=await db.from("matches").update({result_winner:winner}).eq("id",id);
- msg("globalStatus",error?"No se guardó: "+error.message:"Resultado guardado.");if(!error)loadMatches();
+
+ const winner=$("winner-"+id).value;
+
+ const {error}=await db
+ .from("matches")
+ .update({
+   result_winner:winner || null
+ })
+ .eq("id",id);
+
+ if(error){
+   msg("globalStatus","Error al guardar: "+error.message);
+   return;
+ }
+
+ msg("globalStatus","¡Resultado actualizado correctamente!");
+
+ await loadMatches();
 }
+
 async function loadProfiles(){
- const box=$("profiles");const {data,error}=await db.from("profiles").select("id,username,points").order("points",{ascending:false});
- if(error){box.textContent="Error al cargar participantes: "+error.message;return}
- if(!data?.length){box.textContent="No hay participantes registrados.";return}
- box.innerHTML=data.map(p=>`<div class="item"><strong>${esc(p.username)}</strong><label>Puntos</label><input type="number" id="points-${esc(p.id)}" value="${Number(p.points??0)}"><button onclick="savePoints('${String(p.id).replace(/'/g,"\\'")}')">Guardar puntos</button></div>`).join("");
- const sorted=[...data].sort((a,b)=>Number(b.points??0)-Number(a.points??0));
- $("ranking").innerHTML=sorted.map((p,i)=>`<div class="item"><strong>${i+1}. ${esc(p.username)}</strong> — ${Number(p.points??0)} pts</div>`).join("");
+
+ const box=$("profiles");
+ const {data,error}=await db
+ .from("profiles")
+ .select("id,username,points")
+ .order("points",{ascending:false});
+
+ if(error){
+   box.textContent="Error al cargar participantes: "+error.message;
+   $("ranking").textContent="No se pudo cargar la clasificación.";
+   return;
+ }
+
+ if(!data?.length){
+   box.textContent="No hay participantes registrados.";
+   $("ranking").textContent="Sin clasificación disponible.";
+   return;
+ }
+
+ box.innerHTML=data.map(p=>`
+
+ <div class="item">
+
+ <strong>${esc(p.username)}</strong>
+
+ <label>Puntos</label>
+
+ <input
+ type="number"
+ id="points-${esc(p.id)}"
+ value="${Number(p.points??0)}"
+ >
+
+ <button onclick="savePoints('${String(p.id).replace(/'/g,"\\'")}')">
+ Guardar puntos
+ </button>
+
+ </div>
+
+ `).join("");
+
+ renderRanking(data);
 }
+
+function renderRanking(data){
+
+ const sorted=[...data].sort(
+ (a,b)=>Number(b.points??0)-Number(a.points??0)
+ );
+
+ $("ranking").innerHTML=sorted.map((p,i)=>`
+
+ <div class="item">
+ <strong>${i+1}. ${esc(p.username)}</strong>
+ —
+ ${Number(p.points??0)} pts
+ </div>
+
+ `).join("");
+}
+
 async function savePoints(id){
- const points=Number($("points-"+id).value);if(!Number.isFinite(points)){msg("globalStatus","Ingresa puntos válidos.");return}
- const {error}=await db.from("profiles").update({points}).eq("id",id);
- msg("globalStatus",error?"No se guardaron los puntos: "+error.message:"Puntos actualizados.");if(!error)loadProfiles();
+
+ const input=$("points-"+id);
+ const points=Number(input.value);
+
+ if(!Number.isFinite(points)){
+   msg("globalStatus","Ingresa puntos válidos.");
+   return;
+ }
+
+ const {error}=await db
+ .from("profiles")
+ .update({points})
+ .eq("id",id);
+
+ if(error){
+   msg("globalStatus","No se guardaron los puntos: "+error.message);
+   return;
+ }
+
+ msg("globalStatus","¡Puntos actualizados correctamente!");
+
+ await loadProfiles();
 }
+
 </script>
 </body>
 </html>
