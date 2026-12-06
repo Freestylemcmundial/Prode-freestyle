@@ -7,22 +7,39 @@
 <meta name="theme-color" content="#090909">
 <title>Prode Freestyle Mundial</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--red:#e32636;--dark:#090909;--panel:#151515;--line:#303030;--muted:#999;--gold:#e9bd65}
+:root{
+ --red:#e32636;--dark:#090909;--panel:#151515;
+ --line:#303030;--muted:#999;--gold:#e9bd65;
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--dark);color:white;font-family:Arial,Helvetica,sans-serif}
-button,input{font:inherit}
+button,input,select{font:inherit}
 button{cursor:pointer}
-header{position:sticky;top:0;z-index:20;background:#101010;border-bottom:2px solid var(--red);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
-.logo{font-size:20px;font-weight:1000;letter-spacing:1px}.logo span{color:var(--red)}
+header{
+ position:sticky;top:0;z-index:20;background:#101010;
+ border-bottom:2px solid var(--red);padding:14px 5%;
+ display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap
+}
+.logo{font-size:20px;font-weight:1000;letter-spacing:1px}
+.logo span{color:var(--red)}
 nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a{font-size:11px;font-weight:900;color:#ddd;text-decoration:none;cursor:pointer}
 nav a:hover,nav a.active{color:var(--red)}
-.btn{background:var(--red);color:white;border:0;border-radius:7px;padding:12px 16px;font-size:11px;font-weight:900}
+.btn{
+ background:var(--red);color:white;border:0;border-radius:7px;
+ padding:12px 16px;font-size:11px;font-weight:900
+}
 .btn:hover{filter:brightness(1.15)}
 .btn-dark{background:#292929;border:1px solid #444}
-.hero{padding:78px 20px;text-align:center;background:radial-gradient(ellipse at top,#54131d,#1b090c 50%,#090909 85%);border-bottom:1px solid #43151c}
+.btn-danger{background:#8e202c}
+.hero{
+ padding:78px 20px;text-align:center;
+ background:radial-gradient(ellipse at top,#54131d,#1b090c 50%,#090909 85%);
+ border-bottom:1px solid #43151c
+}
 .eyebrow{font-size:11px;color:#ff8791;font-weight:900;letter-spacing:3px}
 .hero h1{font-size:clamp(38px,7vw,72px);line-height:.98;margin:18px 0;font-weight:1000;letter-spacing:-2px}
 .hero h1 span{color:var(--red)}
@@ -30,13 +47,21 @@ nav a:hover,nav a.active{color:var(--red)}
 .hero-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
 .container{width:min(1120px,92%);margin:32px auto}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-25px;position:relative}
-.stat,.panel,.match,.group-card,.auth-box{background:var(--panel);border:1px solid var(--line);border-radius:10px}
-.stat{padding:18px}.stat strong{display:block;color:var(--red);font-size:27px;margin-bottom:5px}.stat small{color:#aaa;font-size:11px}
-.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:38px 0 17px}
+.stat,.panel,.match,.group-card,.auth-box,.admin-card{
+ background:var(--panel);border:1px solid var(--line);border-radius:10px
+}
+.stat{padding:18px}
+.stat strong{display:block;color:var(--red);font-size:27px;margin-bottom:5px}
+.stat small{color:#aaa;font-size:11px}
+.section-head{
+ display:flex;justify-content:space-between;align-items:end;
+ gap:12px;flex-wrap:wrap;margin:38px 0 17px
+}
 .section-title{font-size:21px;font-weight:950;margin:0;border-left:4px solid var(--red);padding-left:12px}
 .sub,.muted{font-size:12px;color:var(--muted);line-height:1.7}
 .match-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.match{padding:16px;transition:.2s}.match:hover{border-color:#71303a}
+.match{padding:16px;transition:.2s}
+.match:hover{border-color:#71303a}
 .match-top{display:flex;justify-content:space-between;gap:10px;color:#aaa;font-size:10px;font-weight:bold;margin-bottom:14px}
 .match-top span:first-child{color:#f07b85}
 .teams{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -50,7 +75,6 @@ nav a:hover,nav a.active{color:var(--red)}
 .player img,.avatar-placeholder{width:31px;height:31px;border-radius:50%;object-fit:cover;background:#333;border:1px solid #555;flex-shrink:0}
 .avatar-placeholder{display:flex;align-items:center;justify-content:center;font-size:9px;color:#aaa}
 .player-name{font-size:10px;color:#ddd;overflow-wrap:anywhere}
-.captain{font-size:8px;color:var(--gold);font-weight:bold}
 .vs{text-align:center;color:#666;font-size:10px;font-weight:900;margin:10px}
 .match-bottom{border-top:1px solid #303030;margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tag{font-size:9px;color:#aaa;font-weight:bold}
@@ -61,10 +85,12 @@ nav a:hover,nav a.active{color:var(--red)}
 .groups-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
 .group-card{padding:16px}
 .group-title{display:flex;justify-content:space-between;margin-bottom:12px}
-.group-title strong{font-size:14px}.group-title span{font-size:10px;color:var(--red);font-weight:bold}
+.group-title strong{font-size:14px}
+.group-title span{font-size:10px;color:var(--red);font-weight:bold}
 .country-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #292929}
 .country-row .flag,.country-row .flag-fallback{width:30px;height:30px}
-.country-name{font-size:12px;font-weight:bold}.country-count{margin-left:auto;color:#777;font-size:10px}
+.country-name{font-size:12px;font-weight:bold}
+.country-count{margin-left:auto;color:#777;font-size:10px}
 .panel{padding:20px}
 .table-wrap{overflow-x:auto;background:#111;border:1px solid var(--line);border-radius:9px}
 table{width:100%;border-collapse:collapse;min-width:390px}
@@ -72,9 +98,12 @@ th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #292929;font-siz
 th{color:#f06b77;font-size:10px;letter-spacing:.5px}
 .auth-box{max-width:440px;margin:30px auto;padding:23px}
 .auth-box h2{margin-top:0}
-.auth-box label{display:block;color:#bbb;font-size:11px;margin:12px 0 5px}
-.auth-box input{width:100%;padding:13px;background:#090909;border:1px solid #393939;border-radius:7px;color:white}
-.auth-box input:focus{border-color:var(--red);outline:none}
+.auth-box label,.admin-card label{display:block;color:#bbb;font-size:11px;margin:12px 0 5px}
+.auth-box input,.admin-card input,.admin-card select{
+ width:100%;padding:13px;background:#090909;border:1px solid #393939;
+ border-radius:7px;color:white
+}
+.auth-box input:focus,.admin-card input:focus,.admin-card select:focus{border-color:var(--red);outline:none}
 .auth-box button{width:100%;margin-top:10px}
 .notice{padding:12px;background:#241014;border:1px solid #57202a;border-radius:7px;color:#f3b8bf;font-size:12px;margin:12px 0}
 .empty,.loading{padding:23px;text-align:center;color:#999;font-size:12px;background:#141414;border:1px dashed #393939;border-radius:9px}
@@ -86,20 +115,29 @@ th{color:#f06b77;font-size:10px;letter-spacing:.5px}
 .choice input{accent-color:var(--red)}
 .modal-actions{display:flex;gap:9px;margin-top:18px}
 .modal-actions button{flex:1}
+.admin-card{padding:20px;margin:15px 0}
+.admin-card h3{margin-top:0;color:#ff8791}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.admin-grid .full{grid-column:1/-1}
+.admin-card button{margin-top:13px}
+.admin-badge{display:inline-block;background:#351016;color:#ff8791;padding:6px 10px;border-radius:5px;font-size:10px;font-weight:bold}
 .hidden{display:none!important}
 footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#777;font-size:10px;margin-top:50px}
 @media(max-width:700px){
  header{padding:13px 4%}
  nav{order:3;width:100%;justify-content:space-between;gap:7px}
- nav a{font-size:9px}.logo{font-size:17px}
+ nav a{font-size:9px}
+ .logo{font-size:17px}
  .hero{padding:55px 17px}
  .stats{grid-template-columns:repeat(2,1fr)}
  .match-list,.groups-grid{grid-template-columns:1fr}
+ .admin-grid{grid-template-columns:1fr}
+ .admin-grid .full{grid-column:auto}
 }
 </style>
 </head>
-<body>
 
+<body>
 <header>
  <div class="logo">PRODE <span>FREESTYLE</span></div>
  <nav>
@@ -130,7 +168,7 @@ footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#7
    <div class="stat"><strong>3 PTS</strong><small>Máximo por acierto</small></div>
   </div>
   <div class="section-head">
-   <div><h2 class="section-title">PRÓXIMOS ENFRENTAMIENTOS</h2><p class="sub">Fecha 2 · Caracas</p></div>
+   <div><h2 class="section-title">PRÓXIMOS ENFRENTAMIENTOS</h2><p class="sub">Calendario del mundial</p></div>
    <button class="btn btn-dark" onclick="showSection('partidos')">VER TODOS</button>
   </div>
   <div id="homeMatches" class="match-list"><div class="loading">Cargando partidos...</div></div>
@@ -140,13 +178,13 @@ footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#7
    <p>Ganador por réplica: <b>2 puntos</b>.</p>
    <p>Perdedor por réplica: <b>1 punto</b>.</p>
    <p>Perdedor por derrota directa: <b>0 puntos</b>.</p>
-   <p class="muted">Los puntos serán actualizados manualmente por la administración.</p>
+   <p class="muted">Los puntos se calculan al publicar los resultados oficiales.</p>
   </div>
  </main>
 </section>
 
 <section id="partidos" class="container hidden">
- <div class="section-head"><div><h2 class="section-title">CALENDARIO DE BATALLAS</h2><p class="sub">Todos los enfrentamientos del torneo</p></div></div>
+ <div class="section-head"><div><h2 class="section-title">CALENDARIO DE BATALLAS</h2><p class="sub">Todos los enfrentamientos</p></div></div>
  <div id="allMatches" class="match-list"><div class="loading">Cargando...</div></div>
 </section>
 
@@ -156,7 +194,7 @@ footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#7
 </section>
 
 <section id="tabla" class="container hidden">
- <div class="section-head"><div><h2 class="section-title">CLASIFICACIÓN GENERAL</h2><p class="sub">Los participantes con más puntos estarán arriba</p></div></div>
+ <div class="section-head"><div><h2 class="section-title">CLASIFICACIÓN GENERAL</h2><p class="sub">Participantes ordenados por puntos</p></div></div>
  <div id="rankingContent" class="panel"><p class="muted">Inicia sesión para consultar la clasificación.</p></div>
 </section>
 
@@ -174,10 +212,59 @@ footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#7
   <button class="btn btn-dark" onclick="signIn()">INICIAR SESIÓN</button>
   <p id="authMessage" class="muted"></p>
  </div>
+
  <div class="auth-box hidden" id="userBox">
   <h2>MI CUENTA</h2>
   <p id="userEmail" class="muted"></p>
+  <div id="adminAccess" class="hidden">
+   <div class="notice">
+    <span class="admin-badge">ADMINISTRADOR</span>
+    <p>Tu cuenta tiene permisos de administración.</p>
+   </div>
+   <button class="btn" onclick="showAdmin()">ABRIR PANEL DE ADMINISTRACIÓN</button>
+  </div>
+  <p id="normalAccess" class="muted">Ya puedes realizar tus pronósticos y consultar la clasificación.</p>
   <button class="btn btn-dark" onclick="signOut()">CERRAR SESIÓN</button>
+ </div>
+
+ <div id="adminPanel" class="hidden">
+  <div class="section-head">
+   <div>
+    <h2 class="section-title">PANEL DE ADMINISTRACIÓN</h2>
+    <p class="sub">Gestión oficial del Mundial de Freestyle</p>
+   </div>
+   <span class="admin-badge">ACCESO ADMINISTRADOR</span>
+  </div>
+
+  <div class="admin-card">
+   <h3>PUBLICAR / CORREGIR RESULTADOS</h3>
+   <p class="muted">Selecciona una batalla, el ganador y cómo se definió.</p>
+
+   <label>Partido</label>
+   <select id="adminMatch"></select>
+
+   <label>Ganador oficial</label>
+   <select id="adminWinner">
+    <option value="">Selecciona el ganador</option>
+   </select>
+
+   <label>Definición</label>
+   <select id="adminMethod">
+    <option value="">Selecciona el método</option>
+    <option value="DIRECTA">Victoria directa</option>
+    <option value="REPLICA">Victoria por réplica</option>
+   </select>
+
+   <button class="btn" id="publishButton" onclick="publishResult()">PUBLICAR RESULTADO Y CALCULAR PUNTOS</button>
+   <p id="adminMessage" class="muted"></p>
+  </div>
+
+  <div class="admin-card">
+   <h3>RESULTADOS PUBLICADOS</h3>
+   <div id="adminResults" class="table-wrap"></div>
+  </div>
+
+  <button class="btn btn-dark" onclick="hideAdmin()">VOLVER A MI CUENTA</button>
  </div>
 </section>
 
@@ -189,8 +276,8 @@ footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#7
   <label class="choice"><input type="radio" name="winner" id="winner1" value="1"><span id="winnerLabel1"></span></label>
   <label class="choice"><input type="radio" name="winner" id="winner2" value="2"><span id="winnerLabel2"></span></label>
   <p><b>¿Cómo se definirá?</b></p>
-  <label class="choice"><input type="radio" name="method" value="directa"> Victoria directa</label>
-  <label class="choice"><input type="radio" name="method" value="replica"> En réplica</label>
+  <label class="choice"><input type="radio" name="method" value="DIRECTA"> Victoria directa</label>
+  <label class="choice"><input type="radio" name="method" value="REPLICA"> En réplica</label>
   <div class="modal-actions">
    <button class="btn btn-dark" onclick="closePrediction()">CANCELAR</button>
    <button class="btn" id="savePredictionButton" onclick="savePrediction()">GUARDAR</button>
@@ -205,7 +292,9 @@ footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#7
 const SUPABASE_URL="https://gbszdgipzeffxfmbnbng.supabase.co";
 const SUPABASE_KEY="sb_publishable_6U47Trds6kWXIGBR-wW6JQ_flxiH4O0";
 
+const ADMIN_EMAIL="burgosanthuan@gmail.com";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
 let currentUser=null;
 let matches=[];
 let teams=[];
@@ -213,6 +302,7 @@ let freestylers=[];
 let selectedMatch=null;
 
 const groups=["A","B","C","D","E"];
+
 const countryCodes={
  "España":"es","Puerto Rico":"pr","Panamá":"pa","El Salvador":"sv",
  "Argentina":"ar","Perú":"pe","Paraguay":"py","República Dominicana":"do",
@@ -222,11 +312,21 @@ const countryCodes={
 };
 
 function esc(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
+
 function initials(name){
- return String(name||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
+ return String(name||"?").split(/\s+/).slice(0,2)
+  .map(x=>x[0]||"").join("").toUpperCase();
 }
+
+function isAdmin(){
+ return !!currentUser &&
+  String(currentUser.email||"").toLowerCase()===ADMIN_EMAIL;
+}
+
 function showSection(id,link){
  ["inicio","partidos","grupos","tabla","cuenta"].forEach(s=>{
   document.getElementById(s).classList.toggle("hidden",s!==id);
@@ -236,21 +336,25 @@ function showSection(id,link){
  if(id==="tabla")loadRanking();
  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 function flagHTML(team){
  const code=countryCodes[team?.name]||"";
  const url=team?.flag_url||(code?`https://flagcdn.com/w80/${code}.png`:null);
  if(!url)return `<span class="flag-fallback">${esc(initials(team?.name))}</span>`;
  return `<img class="flag" src="${esc(url)}" alt="Bandera" loading="lazy" onerror="this.outerHTML='<span class=&quot;flag-fallback&quot;>?</span>'">`;
 }
+
 function playerHTML(p){
  let photo=p.photo_url
   ?`<img src="${esc(p.photo_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;avatar-placeholder&quot;>${esc(initials(p.name))}</span>'">`
   :`<span class="avatar-placeholder">${esc(initials(p.name))}</span>`;
  return `<div class="player">${photo}<span class="player-name">${esc(p.name)}</span></div>`;
 }
+
 function teamHTML(name){
  const t=teams.find(x=>x.name===name);
- const roster=freestylers.filter(p=>p.team_id===t?.id).sort((a,b)=>a.slot_number-b.slot_number);
+ const roster=freestylers.filter(p=>p.team_id===t?.id)
+  .sort((a,b)=>a.slot_number-b.slot_number);
  return `<div class="team">
   <div class="team-head">${flagHTML(t||{name})}</div>
   <h3>${esc(name)}</h3>
@@ -258,43 +362,36 @@ function teamHTML(name){
  </div>`;
 }
 
-/* MUESTRA EL GANADOR Y EL MÉTODO USANDO LOS CAMPOS EXISTENTES */
 function matchHTML(m){
  const date=m.date||"Fecha por confirmar";
- const status=String(m.status||"").toUpperCase();
  const hasResult=!!m.result_winner;
- let method="";
-
- if(status.includes("REPLICA")||status.includes("RÉPLICA")){
-  method="VICTORIA POR RÉPLICA";
- }else if(status.includes("DIRECTA")){
-  method="VICTORIA DIRECTA";
- }
+ const method=String(m.status||"").toUpperCase().includes("REPLICA")
+  ?"VICTORIA POR RÉPLICA"
+  :String(m.status||"").toUpperCase().includes("DIRECTA")
+   ?"VICTORIA DIRECTA":"RESULTADO PUBLICADO";
 
  const resultado=hasResult
-  ? `<div class="result-box">
-      <div class="result-title">RESULTADO OFICIAL</div>
-      <div class="result-winner">🏆 ${esc(m.result_winner)}</div>
-      <div class="result-method">${esc(method||"RESULTADO PUBLICADO")}</div>
-     </div>`
-  : "";
+  ?`<div class="result-box">
+    <div class="result-title">RESULTADO OFICIAL</div>
+    <div class="result-winner">🏆 ${esc(m.result_winner)}</div>
+    <div class="result-method">${method}</div>
+   </div>`:"";
+
+ const canPredict=!hasResult;
 
  return `<article class="match">
   <div class="match-top">
    <span>${esc(m.round||"Jornada")}</span>
    <span>${esc(date)}</span>
   </div>
-  <div class="teams">
-   ${teamHTML(m.home)}
-   ${teamHTML(m.away)}
-  </div>
+  <div class="teams">${teamHTML(m.home)}${teamHTML(m.away)}</div>
   <div class="vs">VS</div>
   ${resultado}
   <div class="match-bottom">
-   <span class="tag">${esc(hasResult?"FINALIZADO":m.status||"PRÓXIMAMENTE")}</span>
-   ${hasResult
-    ? '<span class="tag">RESULTADO OFICIAL</span>'
-    : `<button class="btn" onclick="makePrediction('${esc(m.id)}')">PRONOSTICAR</button>`}
+   <span class="tag">${hasResult?"FINALIZADO":esc(m.status||"PRÓXIMAMENTE")}</span>
+   ${canPredict
+    ?`<button class="btn" onclick="makePrediction('${esc(m.id)}')">PRONOSTICAR</button>`
+    :'<span class="tag">RESULTADO OFICIAL</span>'}
   </div>
  </article>`;
 }
@@ -309,21 +406,32 @@ async function loadTeamsAndPlayers(){
  teams=tr.data||[];
  freestylers=pr.data||[];
 }
+
 async function loadMatches(){
- const {data,error}=await db.from("matches").select("*").order("round").order("home");
+ const {data,error}=await db.from("matches")
+  .select("*").order("round").order("home");
  if(error){
   errorBox("homeMatches","No se pudieron cargar los partidos.");
   errorBox("allMatches","Revisa la conexión con Supabase.");
   return;
  }
  matches=data||[];
- const html=matches.length?matches.map(matchHTML).join(""):'<div class="empty">Todavía no hay partidos cargados.</div>';
+ renderMatches();
+ if(isAdmin())renderAdmin();
+}
+
+function renderMatches(){
+ const html=matches.length
+  ?matches.map(matchHTML).join("")
+  :'<div class="empty">Todavía no hay partidos cargados.</div>';
  document.getElementById("homeMatches").innerHTML=html;
  document.getElementById("allMatches").innerHTML=html;
 }
+
 function errorBox(id,msg){
  document.getElementById(id).innerHTML=`<div class="empty">${esc(msg)}</div>`;
 }
+
 function renderGroups(){
  document.getElementById("groupsGrid").innerHTML=groups.map(g=>{
   const list=teams.filter(t=>t.group_name===g);
@@ -331,110 +439,318 @@ function renderGroups(){
    <div class="group-title"><strong>GRUPO ${g}</strong><span>${list.length} SELECCIONES</span></div>
    ${list.map(t=>{
     const count=freestylers.filter(p=>p.team_id===t.id).length;
-    return `<div class="country-row">${flagHTML(t)}<span class="country-name">${esc(t.name)}</span><span class="country-count">${count}/3 MC</span></div>`;
+    return `<div class="country-row">${flagHTML(t)}
+     <span class="country-name">${esc(t.name)}</span>
+     <span class="country-count">${count}/3 MC</span>
+    </div>`;
    }).join("")||'<p class="muted">Grupo pendiente de cargar.</p>'}
   </article>`;
  }).join("");
 }
+
 function setAuthUI(){
+ const admin=isAdmin();
  document.getElementById("loginButton").textContent=currentUser?"MI CUENTA":"INICIAR SESIÓN";
  document.getElementById("authBox").classList.toggle("hidden",!!currentUser);
  document.getElementById("userBox").classList.toggle("hidden",!currentUser);
- if(currentUser)document.getElementById("userEmail").textContent=currentUser.email||"Sesión iniciada";
+ document.getElementById("adminAccess").classList.toggle("hidden",!admin);
+ document.getElementById("normalAccess").classList.toggle("hidden",admin||!currentUser);
+ document.getElementById("adminPanel").classList.add("hidden");
+
+ if(currentUser){
+  document.getElementById("userEmail").textContent=currentUser.email||"Sesión iniciada";
+ }
 }
-function authMessage(t){document.getElementById("authMessage").textContent=t}
+
+function authMessage(t){
+ document.getElementById("authMessage").textContent=t;
+}
+
 async function checkSession(){
  const {data}=await db.auth.getSession();
  currentUser=data.session?.user||null;
  setAuthUI();
 }
+
 async function signUp(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const username=document.getElementById("username").value.trim();
- if(!email||!password||!username){authMessage("Completa todos los campos.");return}
- if(password.length<6){authMessage("La contraseña debe tener al menos 6 caracteres.");return}
- const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});
+
+ if(!email||!password||!username){
+  authMessage("Completa todos los campos.");return;
+ }
+ if(password.length<6){
+  authMessage("La contraseña debe tener al menos 6 caracteres.");return;
+ }
+
+ const {data,error}=await db.auth.signUp({
+  email,password,options:{data:{username}}
+ });
+
  if(error){authMessage(error.message);return}
  authMessage(data.session?"Cuenta creada correctamente.":"Revisa tu correo para confirmar tu cuenta.");
- if(data.session){currentUser=data.user;setAuthUI()}
+ if(data.session){
+  currentUser=data.user;setAuthUI();
+ }
 }
+
 async function signIn(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email||!password){authMessage("Escribe tu correo y contraseña.");return}
+
+ if(!email||!password){
+  authMessage("Escribe tu correo y contraseña.");return;
+ }
+
  const {data,error}=await db.auth.signInWithPassword({email,password});
  if(error){authMessage(error.message);return}
- currentUser=data.user;setAuthUI();authMessage("Sesión iniciada correctamente.");
+
+ currentUser=data.user;
+ setAuthUI();
+ authMessage("Sesión iniciada correctamente.");
 }
+
 async function signOut(){
  const {error}=await db.auth.signOut();
  if(error){authMessage(error.message);return}
- currentUser=null;setAuthUI();showSection("inicio");
+ currentUser=null;
+ setAuthUI();
+ showSection("inicio");
 }
+
 function makePrediction(id){
- if(!currentUser){alert("Debes iniciar sesión para pronosticar.");showSection("cuenta");return}
+ if(!currentUser){
+  alert("Debes iniciar sesión para pronosticar.");
+  showSection("cuenta");return;
+ }
+
  selectedMatch=matches.find(m=>String(m.id)===String(id));
  if(!selectedMatch)return;
+
  if(selectedMatch.result_winner){
-  alert("Este partido ya tiene un resultado oficial. No puedes cambiar el pronóstico.");
+  alert("Este partido ya tiene resultado oficial.");
   return;
  }
- document.getElementById("modalMatchName").textContent=selectedMatch.home+" vs "+selectedMatch.away;
+
+ document.getElementById("modalMatchName").textContent=
+  selectedMatch.home+" vs "+selectedMatch.away;
  document.getElementById("winnerLabel1").textContent=selectedMatch.home;
  document.getElementById("winnerLabel2").textContent=selectedMatch.away;
- document.querySelectorAll('input[name="winner"],input[name="method"]').forEach(x=>x.checked=false);
+
+ document.querySelectorAll('input[name="winner"],input[name="method"]')
+  .forEach(x=>x.checked=false);
+
  document.getElementById("predictionMessage").textContent="";
  document.getElementById("predictionModal").classList.remove("hidden");
 }
+
 function closePrediction(){
  document.getElementById("predictionModal").classList.add("hidden");
  selectedMatch=null;
 }
+
 async function savePrediction(){
  if(!selectedMatch||!currentUser)return;
+
  const winner=document.querySelector('input[name="winner"]:checked');
  const method=document.querySelector('input[name="method"]:checked');
+
  if(!winner||!method){
-  document.getElementById("predictionMessage").textContent="Selecciona ganador y método.";
+  document.getElementById("predictionMessage").textContent=
+   "Selecciona ganador y método.";
   return;
  }
+
  const button=document.getElementById("savePredictionButton");
- button.disabled=true;button.textContent="GUARDANDO...";
+ button.disabled=true;
+ button.textContent="GUARDANDO...";
+
  const chosen=winner.value==="1"?selectedMatch.home:selectedMatch.away;
+
  const {error}=await db.from("predictions").upsert({
   user_id:currentUser.id,
   match_id:selectedMatch.id,
   predicted_winner:chosen,
   predicted_method:method.value
  },{onConflict:"user_id,match_id"});
- button.disabled=false;button.textContent="GUARDAR";
+
+ button.disabled=false;
+ button.textContent="GUARDAR";
+
  if(error){
-  document.getElementById("predictionMessage").textContent="Error al guardar: "+error.message;
+  document.getElementById("predictionMessage").textContent=
+   "Error al guardar: "+error.message;
   return;
  }
- document.getElementById("predictionMessage").textContent="¡Pronóstico guardado!";
+
+ document.getElementById("predictionMessage").textContent=
+  "¡Pronóstico guardado!";
  setTimeout(closePrediction,1000);
 }
+
 async function loadRanking(){
  const area=document.getElementById("rankingContent");
+
  if(!currentUser){
   area.innerHTML='<p class="muted">Inicia sesión para ver la clasificación.</p>';
   return;
  }
+
  area.innerHTML='<div class="loading">Cargando clasificación...</div>';
- const {data,error}=await db.from("profiles").select("username,points").order("points",{ascending:false});
- if(error){area.innerHTML='<p class="muted">No se pudo cargar la clasificación.</p>';return}
- if(!data?.length){area.innerHTML='<p class="muted">Todavía no hay participantes.</p>';return}
+
+ const {data,error}=await db.from("profiles")
+  .select("username,points").order("points",{ascending:false});
+
+ if(error){
+  area.innerHTML='<p class="muted">No se pudo cargar la clasificación. Revisa los permisos de profiles.</p>';
+  return;
+ }
+
+ if(!data?.length){
+  area.innerHTML='<p class="muted">Todavía no hay participantes.</p>';
+  return;
+ }
+
  area.innerHTML=`<div class="table-wrap"><table>
  <thead><tr><th>POS.</th><th>PARTICIPANTE</th><th>PUNTOS</th></tr></thead>
- <tbody>${data.map((u,i)=>`<tr><td>${i+1}</td><td>${esc(u.username||"Participante")}</td><td><b>${Number(u.points)||0}</b></td></tr>`).join("")}</tbody>
+ <tbody>${data.map((u,i)=>`<tr>
+  <td>${i+1}</td>
+  <td>${esc(u.username||"Participante")}</td>
+  <td><b>${Number(u.points)||0}</b></td>
+ </tr>`).join("")}</tbody>
  </table></div>`;
 }
+
+/* PANEL ADMINISTRADOR */
+
+function showAdmin(){
+ if(!isAdmin()){
+  alert("No tienes permisos de administrador.");
+  return;
+ }
+ document.getElementById("userBox").classList.add("hidden");
+ document.getElementById("adminPanel").classList.remove("hidden");
+ renderAdmin();
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function hideAdmin(){
+ document.getElementById("adminPanel").classList.add("hidden");
+ document.getElementById("userBox").classList.remove("hidden");
+}
+
+function renderAdmin(){
+ if(!isAdmin())return;
+
+ const select=document.getElementById("adminMatch");
+ const previous=select.value;
+
+ select.innerHTML='<option value="">Selecciona un partido</option>'+
+  matches.map(m=>`<option value="${esc(m.id)}">
+   ${esc(m.home)} vs ${esc(m.away)}
+   ${m.result_winner?" · PUBLICADO":""}
+  </option>`).join("");
+
+ if(matches.some(m=>String(m.id)===previous))select.value=previous;
+
+ updateAdminWinners();
+
+ document.getElementById("adminResults").innerHTML=matches.length
+  ?`<table><thead><tr><th>PARTIDO</th><th>GANADOR</th><th>ESTADO</th></tr></thead>
+   <tbody>${matches.map(m=>`<tr>
+    <td>${esc(m.home)} vs ${esc(m.away)}</td>
+    <td>${esc(m.result_winner||"Pendiente")}</td>
+    <td>${m.result_winner?"FINALIZADO":"PENDIENTE"}</td>
+   </tr>`).join("")}</tbody></table>`
+  :'<div class="empty">No hay partidos cargados.</div>';
+}
+
+document.getElementById("adminMatch").addEventListener("change",updateAdminWinners);
+
+function updateAdminWinners(){
+ const id=document.getElementById("adminMatch").value;
+ const match=matches.find(m=>String(m.id)===String(id));
+ const winner=document.getElementById("adminWinner");
+
+ winner.innerHTML='<option value="">Selecciona el ganador</option>';
+
+ if(match){
+  [match.home,match.away].forEach(name=>{
+   winner.innerHTML+=`<option value="${esc(name)}">${esc(name)}</option>`;
+  });
+  if(match.result_winner)winner.value=match.result_winner;
+  document.getElementById("adminMethod").value=
+   String(match.status||"").toUpperCase().includes("REPLICA")
+    ?"REPLICA":"";
+ }else{
+  document.getElementById("adminMethod").value="";
+ }
+}
+
+async function publishResult(){
+ if(!isAdmin()){
+  alert("Acceso denegado.");return;
+ }
+
+ const matchId=document.getElementById("adminMatch").value;
+ const winner=document.getElementById("adminWinner").value;
+ const method=document.getElementById("adminMethod").value;
+ const message=document.getElementById("adminMessage");
+ const button=document.getElementById("publishButton");
+
+ const match=matches.find(m=>String(m.id)===String(matchId));
+
+ if(!match||!winner||!method){
+  message.textContent="Completa todos los campos.";
+  return;
+ }
+
+ if(winner!==match.home&&winner!==match.away){
+  message.textContent="El ganador no corresponde a este partido.";
+  return;
+ }
+
+ const confirmed=confirm(
+  "¿Publicar este resultado?\n\n"+
+  match.home+" vs "+match.away+
+  "\nGanador: "+winner+
+  "\nMétodo: "+method+
+  "\n\nLos puntos de todos los usuarios se recalcularán."
+ );
+
+ if(!confirmed)return;
+
+ button.disabled=true;
+ button.textContent="PUBLICANDO...";
+ message.textContent="Procesando resultado y puntajes...";
+
+ const {data,error}=await db.rpc("admin_publish_result",{
+  p_match_id:match.id,
+  p_winner:winner,
+  p_method:method
+ });
+
+ button.disabled=false;
+ button.textContent="PUBLICAR RESULTADO Y CALCULAR PUNTOS";
+
+ if(error){
+  message.textContent="No se pudo publicar: "+error.message+
+   ". Comprueba que hayas ejecutado el SQL de configuración.";
+  return;
+ }
+
+ message.textContent="¡Resultado publicado y puntos recalculados correctamente!";
+ await loadMatches();
+ renderAdmin();
+ loadRanking();
+}
+
 db.auth.onAuthStateChange((_event,session)=>{
  currentUser=session?.user||null;
  setAuthUI();
 });
+
 async function startApp(){
  try{
   await loadTeamsAndPlayers();
@@ -444,10 +760,13 @@ async function startApp(){
   console.error(e);
   errorBox("homeMatches","Error conectando con Supabase. Comprueba la configuración.");
   errorBox("allMatches","No se pudieron cargar los partidos.");
-  document.getElementById("groupsGrid").innerHTML='<div class="empty">No se pudieron cargar los grupos.</div>';
+  document.getElementById("groupsGrid").innerHTML=
+   '<div class="empty">No se pudieron cargar los grupos.</div>';
  }
+
  await checkSession();
 }
+
 startApp();
 </script>
 </body>
