@@ -3,229 +3,419 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
 <title>Prode Freestyle Mundial</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--red:#e32636;--bg:#090909;--panel:#151515;--muted:#999;--line:#292929}
+:root{--red:#e32636;--dark:#090909;--panel:#151515;--line:#303030;--muted:#999;--gold:#e9bd65}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:white;font-family:Arial,sans-serif}
-header{background:#101010;border-bottom:2px solid var(--red);padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
-.logo{font-size:21px;font-weight:900;letter-spacing:1px}.logo span{color:var(--red)}
-nav{display:flex;gap:17px;flex-wrap:wrap}
-nav a{color:#ddd;text-decoration:none;font-size:13px;font-weight:bold;cursor:pointer}
-nav a:hover{color:var(--red)}
-button{background:var(--red);color:white;border:0;padding:12px 17px;border-radius:6px;font-weight:bold;cursor:pointer}
-button:hover{background:#bd1726}
-.hero{padding:55px 20px;text-align:center;background:linear-gradient(120deg,#190609,#090909 65%)}
-.hero h1{font-size:clamp(30px,6vw,54px);margin:0 0 12px;font-weight:900}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--dark);color:white;font-family:Arial,Helvetica,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#101010;border-bottom:2px solid var(--red);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:20px;font-weight:1000;letter-spacing:1px}.logo span{color:var(--red)}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a{font-size:11px;font-weight:900;color:#ddd;text-decoration:none;cursor:pointer}
+nav a:hover,nav a.active{color:var(--red)}
+.btn{background:var(--red);color:white;border:0;border-radius:7px;padding:12px 16px;font-size:11px;font-weight:900}
+.btn:hover{filter:brightness(1.15)}
+.btn-dark{background:#292929;border:1px solid #444}
+.hero{padding:78px 20px;text-align:center;background:radial-gradient(ellipse at top,#54131d,#1b090c 50%,#090909 85%);border-bottom:1px solid #43151c}
+.eyebrow{font-size:11px;color:#ff8791;font-weight:900;letter-spacing:3px}
+.hero h1{font-size:clamp(38px,7vw,72px);line-height:.98;margin:18px 0;font-weight:1000;letter-spacing:-2px}
 .hero h1 span{color:var(--red)}
-.hero p{color:#bbb;margin:0 auto 22px;max-width:600px;line-height:1.5}
-.container{width:min(1100px,92%);margin:30px auto}
-.section-title{font-size:23px;border-left:4px solid var(--red);padding-left:12px;margin:35px 0 20px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.stat,.panel,.match,.auth-box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
-.stat strong{display:block;font-size:27px;color:var(--red);margin-bottom:5px}
-.stat small{color:var(--muted)}
-.match-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}
-.match-top{display:flex;justify-content:space-between;color:#aaa;font-size:12px;margin-bottom:18px}
-.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.team{text-align:center;background:#202020;padding:14px 7px;border-radius:8px}
-.flag{width:43px;height:43px;border-radius:50%;object-fit:cover;border:2px solid #555;background:#333}
-.team h3{font-size:14px;margin:9px 0 5px}
-.mc{font-size:11px;color:#bbb;line-height:1.7}
-.match-bottom{border-top:1px solid var(--line);margin-top:15px;padding-top:13px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tag{font-size:11px;color:#aaa}
-.match-bottom button{font-size:12px;padding:9px 12px}
-table{width:100%;border-collapse:collapse;min-width:480px}
-th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line);font-size:13px}
-th{color:var(--red);font-size:11px;text-transform:uppercase}
-.table-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px}
-.muted{color:var(--muted);font-size:13px;line-height:1.6}
-.hidden{display:none!important}
-.auth-box{max-width:420px;margin:30px auto}
-.auth-box input,.auth-box select{width:100%;padding:13px;margin:7px 0 13px;background:#090909;border:1px solid #333;border-radius:6px;color:white}
-.auth-box button{width:100%;margin-top:5px}
+.hero p{max-width:620px;margin:0 auto 25px;color:#ccc;font-size:14px;line-height:1.7}
+.hero-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.container{width:min(1120px,92%);margin:32px auto}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-25px;position:relative}
+.stat,.panel,.match,.group-card,.auth-box{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.stat{padding:18px}.stat strong{display:block;color:var(--red);font-size:27px;margin-bottom:5px}.stat small{color:#aaa;font-size:11px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:38px 0 17px}
+.section-title{font-size:21px;font-weight:950;margin:0;border-left:4px solid var(--red);padding-left:12px}
+.sub,.muted{font-size:12px;color:var(--muted);line-height:1.7}
+.match-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.match{padding:16px;transition:.2s}.match:hover{border-color:#71303a}
+.match-top{display:flex;justify-content:space-between;gap:10px;color:#aaa;font-size:10px;font-weight:bold;margin-bottom:14px}
+.match-top span:first-child{color:#f07b85}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.team{background:#1e1e1e;border:1px solid #303030;border-radius:9px;padding:12px 7px;text-align:center;min-width:0}
+.team-head{display:flex;align-items:center;justify-content:center;min-height:42px}
+.flag{width:39px;height:39px;object-fit:cover;border-radius:50%;border:2px solid #666;background:#333;flex-shrink:0}
+.flag-fallback{width:39px;height:39px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#333;border:2px solid #666;font-size:10px;font-weight:bold}
+.team h3{font-size:13px;margin:8px 0 11px;overflow-wrap:anywhere}
+.players{display:grid;gap:7px;text-align:left}
+.player{display:flex;align-items:center;gap:7px;min-width:0}
+.player img,.avatar-placeholder{width:31px;height:31px;border-radius:50%;object-fit:cover;background:#333;border:1px solid #555;flex-shrink:0}
+.avatar-placeholder{display:flex;align-items:center;justify-content:center;font-size:9px;color:#aaa}
+.player-name{font-size:10px;color:#ddd;overflow-wrap:anywhere}
+.captain{font-size:8px;color:var(--gold);font-weight:bold}
+.vs{text-align:center;color:#666;font-size:10px;font-weight:900;margin:10px}
+.match-bottom{border-top:1px solid #303030;margin-top:14px;padding-top:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-size:9px;color:#aaa;font-weight:bold}
+.groups-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.group-card{padding:16px}
+.group-title{display:flex;justify-content:space-between;margin-bottom:12px}
+.group-title strong{font-size:14px}.group-title span{font-size:10px;color:var(--red);font-weight:bold}
+.country-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #292929}
+.country-row .flag,.country-row .flag-fallback{width:30px;height:30px}
+.country-name{font-size:12px;font-weight:bold}.country-count{margin-left:auto;color:#777;font-size:10px}
+.panel{padding:20px}
+.table-wrap{overflow-x:auto;background:#111;border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse;min-width:390px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid #292929;font-size:12px}
+th{color:#f06b77;font-size:10px;letter-spacing:.5px}
+.auth-box{max-width:440px;margin:30px auto;padding:23px}
 .auth-box h2{margin-top:0}
-.notice{padding:12px;background:#241014;border:1px solid #57202a;border-radius:7px;color:#f3b8bf;font-size:13px;margin:15px 0}
-footer{text-align:center;padding:30px;color:#777;border-top:1px solid var(--line);font-size:12px;margin-top:50px}
-@media(max-width:600px){header{padding:15px}.stats{grid-template-columns:1fr 1fr}.hero{padding:42px 18px}.stat:last-child{grid-column:span 2}}
+.auth-box label{display:block;color:#bbb;font-size:11px;margin:12px 0 5px}
+.auth-box input{width:100%;padding:13px;background:#090909;border:1px solid #393939;border-radius:7px;color:white}
+.auth-box input:focus{border-color:var(--red);outline:none}
+.auth-box button{width:100%;margin-top:10px}
+.notice{padding:12px;background:#241014;border:1px solid #57202a;border-radius:7px;color:#f3b8bf;font-size:12px;margin:12px 0}
+.empty,.loading{padding:23px;text-align:center;color:#999;font-size:12px;background:#141414;border:1px dashed #393939;border-radius:9px}
+.modal{position:fixed;inset:0;z-index:50;background:#000d;display:flex;align-items:center;justify-content:center;padding:15px}
+.modal-box{width:min(430px,100%);background:#171717;border:1px solid #54232b;border-radius:13px;padding:22px}
+.modal-box h2{margin-top:0}
+.choice{display:flex;gap:10px;align-items:center;background:#222;border:1px solid #393939;border-radius:8px;padding:13px;margin:9px 0;font-size:13px}
+.choice:has(input:checked){border-color:var(--red);background:#301218}
+.choice input{accent-color:var(--red)}
+.modal-actions{display:flex;gap:9px;margin-top:18px}
+.modal-actions button{flex:1}
+.hidden{display:none!important}
+footer{border-top:1px solid #292929;text-align:center;padding:28px 15px;color:#777;font-size:10px;margin-top:50px}
+@media(max-width:700px){
+ header{padding:13px 4%}
+ nav{order:3;width:100%;justify-content:space-between;gap:7px}
+ nav a{font-size:9px}.logo{font-size:17px}
+ .hero{padding:55px 17px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .match-list,.groups-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
+
 <header>
-  <div class="logo">PRODE <span>FREESTYLE</span></div>
-  <nav>
-    <a onclick="showSection('inicio')">INICIO</a>
-    <a onclick="showSection('partidos')">PARTIDOS</a>
-    <a onclick="showSection('tabla')">CLASIFICACIÓN</a>
-    <a onclick="showSection('cuenta')">MI CUENTA</a>
-  </nav>
-  <button id="loginButton" onclick="showSection('cuenta')">INICIAR SESIÓN</button>
+ <div class="logo">PRODE <span>FREESTYLE</span></div>
+ <nav>
+  <a class="active" onclick="showSection('inicio',this)">INICIO</a>
+  <a onclick="showSection('partidos',this)">PARTIDOS</a>
+  <a onclick="showSection('grupos',this)">GRUPOS</a>
+  <a onclick="showSection('tabla',this)">CLASIFICACIÓN</a>
+  <a onclick="showSection('cuenta',this)">MI CUENTA</a>
+ </nav>
+ <button class="btn" id="loginButton" onclick="showSection('cuenta')">INICIAR SESIÓN</button>
 </header>
 
 <section id="inicio">
-  <div class="hero">
-    <h1>EL MUNDIAL DEL <span>FREESTYLE</span></h1>
-    <p>Demuestra cuánto sabes de freestyle. Pronostica los enfrentamientos, suma puntos y compite por el primer puesto de la clasificación.</p>
-    <button onclick="showSection('partidos')">HACER MIS PRONÓSTICOS</button>
+ <div class="hero">
+  <div class="eyebrow">20 PAÍSES · 60 FREESTYLERS · 1 CAMPEÓN</div>
+  <h1>EL MUNDIAL DEL<br><span>FREESTYLE</span></h1>
+  <p>Pronostica cada enfrentamiento, demuestra cuánto sabes de freestyle y compite por el primer puesto de la clasificación.</p>
+  <div class="hero-actions">
+   <button class="btn" onclick="showSection('partidos')">HACER PRONÓSTICOS</button>
+   <button class="btn btn-dark" onclick="showSection('grupos')">VER LOS GRUPOS</button>
   </div>
-  <main class="container">
-    <div class="stats">
-      <div class="stat"><strong>20</strong><small>Países participantes</small></div>
-      <div class="stat"><strong>3 VS 3</strong><small>Formato de competición</small></div>
-      <div class="stat"><strong>3 PTS</strong><small>Máximo por pronóstico</small></div>
-    </div>
-    <h2 class="section-title">PRÓXIMOS ENFRENTAMIENTOS</h2>
-    <div id="homeMatches" class="match-list"></div>
-    <h2 class="section-title">¿CÓMO SE JUEGA?</h2>
-    <div class="panel">
-      <p>1. Inicia sesión o crea tu cuenta.</p>
-      <p>2. Revisa los enfrentamientos de cada jornada.</p>
-      <p>3. Elige el país ganador y cómo se define la batalla.</p>
-      <p>4. Suma puntos y escala posiciones en la clasificación.</p>
-      <p class="muted">Victoria directa acertada: 3 puntos. Victoria en réplica acertada: 2 puntos. Si eliges al ganador pero falla el tipo de definición: 1 punto. Si fallas el ganador: 0 puntos.</p>
-    </div>
-  </main>
+ </div>
+ <main class="container">
+  <div class="stats">
+   <div class="stat"><strong>20</strong><small>Países participantes</small></div>
+   <div class="stat"><strong>60</strong><small>Freestylers</small></div>
+   <div class="stat"><strong>3 VS 3</strong><small>Formato de batalla</small></div>
+   <div class="stat"><strong>3 PTS</strong><small>Máximo por acierto</small></div>
+  </div>
+  <div class="section-head">
+   <div><h2 class="section-title">PRÓXIMOS ENFRENTAMIENTOS</h2><p class="sub">Fecha 2 · Caracas</p></div>
+   <button class="btn btn-dark" onclick="showSection('partidos')">VER TODOS</button>
+  </div>
+  <div id="homeMatches" class="match-list"><div class="loading">Cargando partidos...</div></div>
+  <div class="section-head"><h2 class="section-title">SISTEMA DE PUNTOS</h2></div>
+  <div class="panel">
+   <p>Ganador y método acertados en victoria directa: <b>3 puntos</b>.</p>
+   <p>Ganador y método acertados en réplica: <b>2 puntos</b>.</p>
+   <p>Ganador acertado, método incorrecto: <b>1 punto</b>.</p>
+   <p>Ganador incorrecto: <b>0 puntos</b>.</p>
+   <p class="muted">Los resultados oficiales serán publicados por la administración del torneo.</p>
+  </div>
+ </main>
 </section>
 
 <section id="partidos" class="container hidden">
-  <h2 class="section-title">CALENDARIO DE BATALLAS</h2>
-  <p class="muted">Selecciona tus pronósticos para cada enfrentamiento.</p>
-  <div id="allMatches" class="match-list"></div>
+ <div class="section-head"><div><h2 class="section-title">CALENDARIO DE BATALLAS</h2><p class="sub">Todos los enfrentamientos del torneo</p></div></div>
+ <div id="allMatches" class="match-list"><div class="loading">Cargando...</div></div>
+</section>
+
+<section id="grupos" class="container hidden">
+ <div class="section-head"><div><h2 class="section-title">FASE DE GRUPOS</h2><p class="sub">20 selecciones distribuidas en cinco grupos</p></div></div>
+ <div id="groupsGrid" class="groups-grid"><div class="loading">Cargando grupos...</div></div>
 </section>
 
 <section id="tabla" class="container hidden">
-  <h2 class="section-title">CLASIFICACIÓN GENERAL</h2>
-  <div id="rankingContent" class="panel">
-    <p class="muted">Inicia sesión para consultar la clasificación.</p>
-  </div>
+ <div class="section-head"><div><h2 class="section-title">CLASIFICACIÓN GENERAL</h2><p class="sub">Los participantes con más puntos estarán arriba</p></div></div>
+ <div id="rankingContent" class="panel"><p class="muted">Inicia sesión para consultar la clasificación.</p></div>
 </section>
 
 <section id="cuenta" class="container hidden">
-  <div class="auth-box" id="authBox">
-    <h2>Accede al prode</h2>
-    <p class="muted">Crea tu cuenta o inicia sesión para participar.</p>
-    <label>Correo electrónico</label>
-    <input id="email" type="email" placeholder="tu correo">
-    <label>Contraseña</label>
-    <input id="password" type="password" placeholder="Tu contraseña">
-    <label>Nombre de usuario</label>
-    <input id="username" placeholder="Tu nombre (solo al registrarte)">
-    <button onclick="signUp()">CREAR CUENTA</button>
-    <button onclick="signIn()" style="background:#333">INICIAR SESIÓN</button>
-    <p id="authMessage" class="muted"></p>
-  </div>
-  <div class="auth-box hidden" id="userBox">
-    <h2>MI CUENTA</h2>
-    <p id="userEmail" class="muted"></p>
-    <button onclick="signOut()">CERRAR SESIÓN</button>
-  </div>
+ <div class="auth-box" id="authBox">
+  <h2>ACCEDE AL PRODE</h2>
+  <p class="muted">Crea tu cuenta o inicia sesión para participar.</p>
+  <label>Correo electrónico</label>
+  <input id="email" type="email" placeholder="Tu correo">
+  <label>Contraseña</label>
+  <input id="password" type="password" placeholder="Tu contraseña">
+  <label>Nombre de usuario</label>
+  <input id="username" placeholder="Tu nombre (para registrarte)">
+  <button class="btn" onclick="signUp()">CREAR CUENTA</button>
+  <button class="btn btn-dark" onclick="signIn()">INICIAR SESIÓN</button>
+  <p id="authMessage" class="muted"></p>
+ </div>
+ <div class="auth-box hidden" id="userBox">
+  <h2>MI CUENTA</h2>
+  <p id="userEmail" class="muted"></p>
+  <button class="btn btn-dark" onclick="signOut()">CERRAR SESIÓN</button>
+ </div>
 </section>
+
+<div id="predictionModal" class="modal hidden">
+ <div class="modal-box">
+  <h2>REALIZAR PRONÓSTICO</h2>
+  <p id="modalMatchName" class="muted"></p>
+  <p><b>¿Quién crees que ganará?</b></p>
+  <label class="choice"><input type="radio" name="winner" id="winner1" value="1"><span id="winnerLabel1"></span></label>
+  <label class="choice"><input type="radio" name="winner" id="winner2" value="2"><span id="winnerLabel2"></span></label>
+  <p><b>¿Cómo se definirá?</b></p>
+  <label class="choice"><input type="radio" name="method" value="directa"> Victoria directa</label>
+  <label class="choice"><input type="radio" name="method" value="replica"> En réplica</label>
+  <div class="modal-actions">
+   <button class="btn btn-dark" onclick="closePrediction()">CANCELAR</button>
+   <button class="btn" id="savePredictionButton" onclick="savePrediction()">GUARDAR</button>
+  </div>
+  <p id="predictionMessage" class="muted"></p>
+ </div>
+</div>
 
 <footer>PRODE FREESTYLE MUNDIAL · COMPETENCIA DE PRONÓSTICOS POR PUNTOS</footer>
 
 <script>
-const SUPABASE_URL = "https://gbszdgipzeffxfmbnbng.supabase.co";
-const SUPABASE_KEY = "PEGA_AQUI_TU_CLAVE_PUBLICABLE";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* CONFIGURACIÓN DE SUPABASE */
+const SUPABASE_URL="https://gbszdgipzeffxfmbnbng.supabase.co";
+const SUPABASE_KEY="PEGA_AQUI_TU_CLAVE_PUBLICABLE";
 
-let currentUser = null;
-let matches = [];
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+let matches=[];
+let teams=[];
+let freestylers=[];
+let selectedMatch=null;
 
-function showSection(id){
-  ["inicio","partidos","tabla","cuenta"].forEach(s=>document.getElementById(s).classList.toggle("hidden",s!==id));
-  if(id==="tabla") loadRanking();
-  window.scrollTo(0,0);
-}
+const groups=["A","B","C","D","E"];
+const countryCodes={
+ "España":"es","Puerto Rico":"pr","Panamá":"pa","El Salvador":"sv",
+ "Argentina":"ar","Perú":"pe","Paraguay":"py","República Dominicana":"do",
+ "México":"mx","Venezuela":"ve","Bolivia":"bo","Uruguay":"uy",
+ "Chile":"cl","Honduras":"hn","Nicaragua":"ni","Costa Rica":"cr",
+ "Colombia":"co","Guatemala":"gt","Ecuador":"ec","Cuba":"cu"
+};
 
-async function checkSession(){
-  const {data}=await db.auth.getSession();
-  currentUser=data.session?.user||null;
-  updateAccount();
+function esc(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
-function updateAccount(){
-  document.getElementById("loginButton").textContent=currentUser?"MI CUENTA":"INICIAR SESIÓN";
-  document.getElementById("authBox").classList.toggle("hidden",!!currentUser);
-  document.getElementById("userBox").classList.toggle("hidden",!currentUser);
-  if(currentUser) document.getElementById("userEmail").textContent=currentUser.email;
+function initials(name){
+ return String(name||"?").split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase();
 }
-async function signUp(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const username=document.getElementById("username").value.trim();
-  if(!email||!password||!username){message("Completa correo, contraseña y nombre.");return}
-  const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});
-  if(error){message(error.message);return}
-  message(data.session?"Cuenta creada correctamente.":"Revisa tu correo para confirmar la cuenta.");
-  if(data.session){currentUser=data.user;updateAccount()}
+function showSection(id,link){
+ ["inicio","partidos","grupos","tabla","cuenta"].forEach(s=>{
+  document.getElementById(s).classList.toggle("hidden",s!==id);
+ });
+ document.querySelectorAll("nav a").forEach(a=>a.classList.remove("active"));
+ if(link)link.classList.add("active");
+ if(id==="tabla")loadRanking();
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-async function signIn(){
-  const email=document.getElementById("email").value.trim();
-  const password=document.getElementById("password").value;
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error){message(error.message);return}
-  currentUser=data.user;updateAccount();message("Sesión iniciada correctamente.");
+function flagHTML(team){
+ const code=countryCodes[team?.name]||"";
+ const url=team?.flag_url||(code?`https://flagcdn.com/w80/${code}.png`:null);
+ if(!url)return `<span class="flag-fallback">${esc(initials(team?.name))}</span>`;
+ return `<img class="flag" src="${esc(url)}" alt="Bandera" loading="lazy" onerror="this.outerHTML='<span class=&quot;flag-fallback&quot;>?</span>'">`;
 }
-async function signOut(){
-  await db.auth.signOut();currentUser=null;updateAccount();showSection("inicio");
+function playerHTML(p){
+ let photo=p.photo_url
+  ?`<img src="${esc(p.photo_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.outerHTML='<span class=&quot;avatar-placeholder&quot;>${esc(initials(p.name))}</span>'">`
+  :`<span class="avatar-placeholder">${esc(initials(p.name))}</span>`;
+ return `<div class="player">${photo}<span class="player-name">${esc(p.name)}</span></div>`;
 }
-function message(t){document.getElementById("authMessage").textContent=t}
-
-function renderMatch(m){
-  const team=(name,flag,players)=>`
-    <div class="team">
-      <img class="flag" src="${flag||''}" onerror="this.style.display='none'">
-      <h3>${name}</h3>
-      <div class="mc">${(players||["MC 1","MC 2","MC 3"]).map(p=>`<div>${p}</div>`).join("")}</div>
-    </div>`;
-  return `<article class="match">
-    <div class="match-top"><span>${m.round||"Jornada por confirmar"}</span><span>${m.date||"Fecha por confirmar"}</span></div>
-    <div class="teams">
-      ${team(m.home,m.home_flag,m.home_mcs)}
-      ${team(m.away,m.away_flag,m.away_mcs)}
-    </div>
-    <div class="match-bottom">
-      <span class="tag">${m.status||"PRÓXIMAMENTE"}</span>
-      <button onclick="makePrediction('${m.id}')">PRONOSTICAR</button>
-    </div>
-  </article>`;
+function teamHTML(name){
+ const t=teams.find(x=>x.name===name);
+ const roster=freestylers.filter(p=>p.team_id===t?.id).sort((a,b)=>a.slot_number-b.slot_number);
+ return `<div class="team">
+  <div class="team-head">${flagHTML(t||{name})}</div>
+  <h3>${esc(name)}</h3>
+  <div class="players">${roster.length?roster.map(playerHTML).join(""):'<span class="muted">Participantes por cargar</span>'}</div>
+ </div>`;
+}
+function matchHTML(m){
+ const date=m.date||"Fecha por confirmar";
+ return `<article class="match">
+  <div class="match-top"><span>${esc(m.round||"Jornada")}</span><span>${esc(date)}</span></div>
+  <div class="teams">${teamHTML(m.home)}${teamHTML(m.away)}</div>
+  <div class="vs">VS</div>
+  <div class="match-bottom">
+   <span class="tag">${esc(m.status||"PRÓXIMAMENTE")}</span>
+   <button class="btn" onclick="makePrediction('${esc(m.id)}')">PRONOSTICAR</button>
+  </div>
+ </article>`;
+}
+async function loadTeamsAndPlayers(){
+ const [tr,pr]=await Promise.all([
+  db.from("teams").select("id,name,group_name,flag_url").order("name"),
+  db.from("freestylers").select("id,team_id,name,photo_url,slot_number").order("slot_number")
+ ]);
+ if(tr.error)throw tr.error;
+ if(pr.error)throw pr.error;
+ teams=tr.data||[];
+ freestylers=pr.data||[];
 }
 async function loadMatches(){
-  const {data,error}=await db.from("matches").select("*").order("match_date",{ascending:true});
-  if(error){matches=[];document.getElementById("homeMatches").innerHTML='<p class="muted">Los enfrentamientos aparecerán aquí cuando configuremos la base de datos.</p>';document.getElementById("allMatches").innerHTML='<p class="muted">Calendario pendiente de configuración.</p>';return}
-  matches=data||[];
-  const html=matches.map(renderMatch).join("")||'<p class="muted">Todavía no hay partidos cargados.</p>';
-  document.getElementById("homeMatches").innerHTML=html;
-  document.getElementById("allMatches").innerHTML=html;
+ const {data,error}=await db.from("matches").select("*").order("round").order("home");
+ if(error){
+  errorBox("homeMatches","No se pudieron cargar los partidos.");
+  errorBox("allMatches","Revisa la conexión con Supabase.");
+  return;
+ }
+ matches=data||[];
+ const html=matches.length?matches.map(matchHTML).join(""):'<div class="empty">Todavía no hay partidos cargados.</div>';
+ document.getElementById("homeMatches").innerHTML=html;
+ document.getElementById("allMatches").innerHTML=html;
 }
-async function makePrediction(id){
-  if(!currentUser){alert("Primero debes iniciar sesión.");showSection("cuenta");return}
-  const match=matches.find(m=>String(m.id)===String(id));
-  if(!match)return;
-  const winner=prompt(`¿Quién gana?\n1. ${match.home}\n2. ${match.away}\nEscribe 1 o 2`);
-  if(!["1","2"].includes(winner))return;
-  const result=prompt("¿Cómo se define?\nEscribe: directa o replica");
-  if(!["directa","replica"].includes((result||"").toLowerCase()))return;
-  const {error}=await db.from("predictions").upsert({
-    user_id:currentUser.id,
-    match_id:id,
-    predicted_winner:winner==="1"?match.home:match.away,
-    predicted_method:result.toLowerCase()
-  },{onConflict:"user_id,match_id"});
-  alert(error?"No se pudo guardar. Revisa la configuración de la base de datos.":"¡Pronóstico guardado!");
+function errorBox(id,msg){
+ document.getElementById(id).innerHTML=`<div class="empty">${esc(msg)}</div>`;
+}
+function renderGroups(){
+ document.getElementById("groupsGrid").innerHTML=groups.map(g=>{
+  const list=teams.filter(t=>t.group_name===g);
+  return `<article class="group-card">
+   <div class="group-title"><strong>GRUPO ${g}</strong><span>${list.length} SELECCIONES</span></div>
+   ${list.map(t=>{
+    const count=freestylers.filter(p=>p.team_id===t.id).length;
+    return `<div class="country-row">${flagHTML(t)}<span class="country-name">${esc(t.name)}</span><span class="country-count">${count}/3 MC</span></div>`;
+   }).join("")||'<p class="muted">Grupo pendiente de cargar.</p>'}
+  </article>`;
+ }).join("");
+}
+function setAuthUI(){
+ document.getElementById("loginButton").textContent=currentUser?"MI CUENTA":"INICIAR SESIÓN";
+ document.getElementById("authBox").classList.toggle("hidden",!!currentUser);
+ document.getElementById("userBox").classList.toggle("hidden",!currentUser);
+ if(currentUser)document.getElementById("userEmail").textContent=currentUser.email||"Sesión iniciada";
+}
+function authMessage(t){document.getElementById("authMessage").textContent=t}
+async function checkSession(){
+ const {data}=await db.auth.getSession();
+ currentUser=data.session?.user||null;
+ setAuthUI();
+}
+async function signUp(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const username=document.getElementById("username").value.trim();
+ if(!email||!password||!username){authMessage("Completa todos los campos.");return}
+ if(password.length<6){authMessage("La contraseña debe tener al menos 6 caracteres.");return}
+ const {data,error}=await db.auth.signUp({email,password,options:{data:{username}}});
+ if(error){authMessage(error.message);return}
+ authMessage(data.session?"Cuenta creada correctamente.":"Revisa tu correo para confirmar tu cuenta.");
+ if(data.session){currentUser=data.user;setAuthUI()}
+}
+async function signIn(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password){authMessage("Escribe tu correo y contraseña.");return}
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){authMessage(error.message);return}
+ currentUser=data.user;setAuthUI();authMessage("Sesión iniciada correctamente.");
+}
+async function signOut(){
+ const {error}=await db.auth.signOut();
+ if(error){authMessage(error.message);return}
+ currentUser=null;setAuthUI();showSection("inicio");
+}
+function makePrediction(id){
+ if(!currentUser){alert("Debes iniciar sesión para pronosticar.");showSection("cuenta");return}
+ selectedMatch=matches.find(m=>String(m.id)===String(id));
+ if(!selectedMatch)return;
+ if(selectedMatch.result_winner){
+  alert("Este partido ya tiene un resultado oficial. No puedes cambiar el pronóstico.");
+  return;
+ }
+ document.getElementById("modalMatchName").textContent=selectedMatch.home+" vs "+selectedMatch.away;
+ document.getElementById("winnerLabel1").textContent=selectedMatch.home;
+ document.getElementById("winnerLabel2").textContent=selectedMatch.away;
+ document.querySelectorAll('input[name="winner"],input[name="method"]').forEach(x=>x.checked=false);
+ document.getElementById("predictionMessage").textContent="";
+ document.getElementById("predictionModal").classList.remove("hidden");
+}
+function closePrediction(){
+ document.getElementById("predictionModal").classList.add("hidden");
+ selectedMatch=null;
+}
+async function savePrediction(){
+ if(!selectedMatch||!currentUser)return;
+ const winner=document.querySelector('input[name="winner"]:checked');
+ const method=document.querySelector('input[name="method"]:checked');
+ if(!winner||!method){
+  document.getElementById("predictionMessage").textContent="Selecciona ganador y método.";
+  return;
+ }
+ const button=document.getElementById("savePredictionButton");
+ button.disabled=true;button.textContent="GUARDANDO...";
+ const chosen=winner.value==="1"?selectedMatch.home:selectedMatch.away;
+ const {error}=await db.from("predictions").upsert({
+  user_id:currentUser.id,
+  match_id:selectedMatch.id,
+  predicted_winner:chosen,
+  predicted_method:method.value
+ },{onConflict:"user_id,match_id"});
+ button.disabled=false;button.textContent="GUARDAR";
+ if(error){
+  document.getElementById("predictionMessage").textContent="Error al guardar: "+error.message;
+  return;
+ }
+ document.getElementById("predictionMessage").textContent="¡Pronóstico guardado!";
+ setTimeout(closePrediction,1000);
 }
 async function loadRanking(){
-  const area=document.getElementById("rankingContent");
-  if(!currentUser){area.innerHTML='<p class="muted">Debes iniciar sesión para ver la clasificación.</p>';return}
-  const {data,error}=await db.from("profiles").select("username,points").order("points",{ascending:false});
-  if(error){area.innerHTML='<p class="muted">La clasificación estará disponible cuando configuremos la base de datos.</p>';return}
-  area.innerHTML=`<div class="table-wrap"><table><thead><tr><th>#</th><th>Usuario</th><th>Puntos</th></tr></thead><tbody>${(data||[]).map((u,i)=>`<tr><td>${i+1}</td><td>${u.username||"Participante"}</td><td>${u.points||0}</td></tr>`).join("")}</tbody></table></div>`;
+ const area=document.getElementById("rankingContent");
+ if(!currentUser){
+  area.innerHTML='<p class="muted">Inicia sesión para ver la clasificación.</p>';
+  return;
+ }
+ area.innerHTML='<div class="loading">Cargando clasificación...</div>';
+ const {data,error}=await db.from("profiles").select("username,points").order("points",{ascending:false});
+ if(error){area.innerHTML='<p class="muted">No se pudo cargar la clasificación.</p>';return}
+ if(!data?.length){area.innerHTML='<p class="muted">Todavía no hay participantes.</p>';return}
+ area.innerHTML=`<div class="table-wrap"><table>
+ <thead><tr><th>POS.</th><th>PARTICIPANTE</th><th>PUNTOS</th></tr></thead>
+ <tbody>${data.map((u,i)=>`<tr><td>${i+1}</td><td>${esc(u.username||"Participante")}</td><td><b>${Number(u.points)||0}</b></td></tr>`).join("")}</tbody>
+ </table></div>`;
 }
-db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;updateAccount()});
-checkSession();
-loadMatches();
+db.auth.onAuthStateChange((_event,session)=>{
+ currentUser=session?.user||null;
+ setAuthUI();
+});
+async function startApp(){
+ try{
+  await loadTeamsAndPlayers();
+  renderGroups();
+  await loadMatches();
+ }catch(e){
+  console.error(e);
+  errorBox("homeMatches","Error conectando con Supabase. Comprueba la configuración.");
+  errorBox("allMatches","No se pudieron cargar los partidos.");
+  document.getElementById("groupsGrid").innerHTML='<div class="empty">No se pudieron cargar los grupos.</div>';
+ }
+ await checkSession();
+}
+startApp();
 </script>
 </body>
 </html>
-
